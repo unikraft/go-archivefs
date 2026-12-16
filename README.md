@@ -38,6 +38,28 @@ func main() {
 }
 ```
 
+An erofs image can also be read from a stream, in one forward pass:
+
+```go
+r := erofs.NewReader(conn)
+for {
+  hdr, err := r.Next()
+  if err == io.EOF {
+    break
+  }
+  if err != nil {
+    log.Fatal(err)
+  }
+
+  // Use hdr, and read the data of a regular file from r.
+}
+```
+
+This needs an image with the metadata before the data, like the images
+from `erofs.Create`. For other images `Next` and `Read` can return
+`erofs.ErrNotStreamable`. `erofs.Streamable` checks an image that is
+in a file.
+
 ## License
 
 This project is licensed under the Mozilla Public License 2.0 - see the 
